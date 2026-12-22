@@ -57,6 +57,10 @@ model = ClusterDC("spherical").fit(dip=joints["dip"], dip_direction=joints["dip_
 model.cluster_centers()  # peak / membership- / density-weighted mean planes
 ```
 
+The [tutorial notebook](examples/tutorial.ipynb) walks through every feature with
+plots: choosing k, fuzzy membership and uncertain samples, KDE bandwidths and
+engines, multivariate data, and joint sets on a stereonet.
+
 ### Choosing the number of clusters
 
 Every k from 1 to `max_k_` is available after a single fit:
@@ -142,6 +146,15 @@ Setting the environment variable `CLUSTERDC_DISABLE_CPP=1` also forces the
 fallback.
 
 ## Citation
+
+Spherical ClusterDC, separability plot, and soft membership:
+
+Hmoud, S. (2026). *Identification of rock discontinuity sets using ClusterDC with
+soft membership*. Geodata and AI, 100105.
+<https://doi.org/10.1016/j.geoai.2026.100105> (Open access:
+<https://www.sciencedirect.com/science/article/pii/S3050483X26000547>)
+
+Original ClusterDC algorithm:
 
 Meyrieux, M., Hmoud, S., van Geffen, P., Kaeter, D. *CLUSTERDC: A New Density-Based
 Clustering Algorithm and its Application in a Geological Material Characterization

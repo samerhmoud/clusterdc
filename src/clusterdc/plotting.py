@@ -141,6 +141,7 @@ def plot_separability(model: ClusterDC, ax=None):
     styles = {"max": "tab:blue", "first gap": "tab:orange", "elbow": "tab:green"}
     for name, kk in marks.items():
         ax.axvline(kk, color=styles[name], ls="--", lw=1, label=f"{name} (k={kk})")
+    ax.set_xticks(ks)
     ax.set_xlabel("k (peaks ranked by separability)")
     ax.set_ylabel("separability")
     ax.set_ylim(0, 1.05)
