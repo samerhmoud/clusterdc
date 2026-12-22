@@ -1,0 +1,127 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "pybind11>=2.12"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "clusterdc"
+version = "1.0.0"
+description = "Fuzzy, density-based clustering of Euclidean and spherical (orientation) data on 2-D density landscapes."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+authors = [
+    { name = "Samer Hmoud", email = "geo.samer.hmoud@gmail.com" },
+    { name = "Maximilien Meyrieux", email = "maximilien.meyrieux@gmail.com" },
+]
+maintainers = [{ name = "Samer Hmoud", email = "geo.samer.hmoud@gmail.com" }]
+keywords = [
+    "clustering", "density-based clustering", "kernel density estimation",
+    "fuzzy clustering", "stereonet", "joint sets", "discontinuities", "PaCMAP",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: GIS",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = [
+    "numpy>=1.21",
+    "scipy>=1.7",
+    "pandas>=1.3",
+    "scikit-learn>=1.0",
+    "contourpy>=1.0.1",
+    "shapely>=2.0",
+    # PaCMAP needs faiss-cpu, which publishes wheels up to Python 3.14 so far.
+    "pacmap>=0.9; python_version < '3.15'",
+]
+
+[project.optional-dependencies]
+pacmap = ["pacmap>=0.9"]
+plot = ["matplotlib>=3.5", "mplstereonet>=0.6"]
+test = ["pytest>=7", "matplotlib>=3.5"]
+dev = ["clusterdc[plot,test]", "ruff>=0.5", "mypy>=1.8", "build", "pandas-stubs", "scipy-stubs; python_version>='3.10'"]
+
+[project.urls]
+Homepage = "https://github.com/samerhmoud/clusterdc"
+Source = "https://github.com/samerhmoud/clusterdc"
+Issues = "https://github.com/samerhmoud/clusterdc/issues"
+Changelog = "https://github.com/samerhmoud/clusterdc/blob/main/CHANGELOG.md"
+
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+cmake.build-type = "Release"
+wheel.packages = ["src/clusterdc"]
+wheel.exclude = ["clusterdc/*.cpp"]
+sdist.exclude = [".github", "benchmarks", "tools", ".venv*", "build", "dist"]
+
+[tool.cibuildwheel]
+build = "cp39-* cp310-* cp311-* cp312-* cp313-* cp314-* cp315-*"
+skip = "*-win32 *-manylinux_i686 *-musllinux_*"
+test-requires = ["pytest>=7"]
+test-command = "pytest {project}/tests -x -q -m \"not slow\""
+build-verbosity = 1
+
+# Each runner builds its own architecture (x86-64 and ARM64 runners exist for Linux and macOS).
+[tool.cibuildwheel.linux]
+archs = ["native"]
+
+[tool.cibuildwheel.macos]
+archs = ["native"]
+environment = { MACOSX_DEPLOYMENT_TARGET = "11.0" }
+
+[tool.cibuildwheel.windows]
+archs = ["AMD64"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "slow: long-running tests (PaCMAP embeddings, large datasets)",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning:numba.*",
+    "ignore::DeprecationWarning:pacmap.*",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY", "SIM", "RUF"]
+ignore = [
+    "E741",    # short math names (l, I) mirror the published equations
+    "RUF001",  # unicode symbols in docstrings (σ, μ, Σ) are intentional
+    "RUF002",
+    "RUF003",
+    "RUF022",  # __all__ is grouped by topic
+    "SIM108",
+    "UP007",   # Optional/Union kept: runtime type aliases must work on Python 3.9
+    "UP045",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011", "NPY002"]
+
+[tool.mypy]
+python_version = "3.10"
+files = ["src/clusterdc"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+check_untyped_defs = true
