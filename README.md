@@ -33,9 +33,14 @@ and Apple Silicon) and Linux (x86-64 and ARM64). They include a compiled C++
 extension, so nothing needs to be installed by hand. On other platforms, pip
 builds the extension from source.
 
-On Python 3.15, PaCMAP is not installed automatically: its `faiss-cpu`
-dependency has no 3.15 wheels yet. Everything else works, including clustering 2-D
-data and pre-computed embeddings. Once faiss-cpu supports 3.15, add PaCMAP with
+PaCMAP is not installed automatically in two cases, because its dependencies
+have no pre-built wheels there yet:
+
+- Python 3.15 on any platform (`faiss-cpu`);
+- Python 3.14 and later on Intel Macs (`numba`).
+
+Everything else works in those cases, including clustering 2-D data and
+pre-computed embeddings. Once the dependencies catch up, add PaCMAP with
 `pip install "clusterdc[pacmap]"`.
 
 ## Quick start
